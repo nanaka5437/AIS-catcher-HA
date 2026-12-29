@@ -154,6 +154,21 @@ for c in attributed.values():
 print("entities:", len(configs))
 ids = [c["unique_id"] for _, c in configs]
 assert len(ids) == len(set(ids)), "duplicate unique_id"
+
+
+def assert_no_entity_id(discovery):
+    """Home Assistant names the entities, after the device, as DOCS.md says.
+
+    `default_entity_id` would rename every entity that comes back after
+    `remove_entities_on_stop`, over whatever id the user had given it.
+    `object_id` is its predecessor, ignored since Home Assistant 2026.4.
+    """
+    assert discovery
+    for config in discovery:
+        assert not {"object_id", "default_entity_id"} & set(config), config
+
+
+assert_no_entity_id([c for _, c in configs])
 devices = {json.dumps(c["device"], sort_keys=True) for _, c in configs}
 assert len(devices) == 1, "entities not on one device"
 print("device:", next(iter(devices)))
@@ -180,7 +195,7 @@ else:
     print("all %d templates rendered" % len(configs))
 
 for topic, c in configs[:6]:
-    print(" -", c["object_id"], "=", c["value_template"])
+    print(" -", c["unique_id"], "=", c["value_template"])
 print("OK")
 
 # --- vessel trackers ------------------------------------------------------
@@ -292,6 +307,7 @@ assert names["aiscatcher_aiscatcher_vessel_111222333"] == "Never heard"
 for topic, c in vessel_configs:
     assert "/aiscatcher_aiscatcher_vessel_" in topic, topic
     assert c["unique_id"].startswith("aiscatcher_aiscatcher_vessel_"), c["unique_id"]
+assert_no_entity_id([c for _, c in vessel_configs])
 
 # device metadata comes from the ship report
 ferry = [c for _, c in vessel_configs if c["device"]["identifiers"][0].endswith("219025528")][0]
@@ -466,6 +482,7 @@ fleet_keys = {key for key, *_ in bridge.FLEET_SENSORS}
 fleet_configs = [json.loads(p) for t, p in f.client.published
                  if t.endswith("/config") and t.rsplit("/", 2)[1] in fleet_keys]
 assert len(fleet_configs) == len(bridge.FLEET_SENSORS)
+assert_no_entity_id(fleet_configs)
 for c in fleet_configs:
     assert c["state_topic"] == "aiscatcher/aiscatcher/fleet"
     assert c["device"]["identifiers"] == ["aiscatcher_aiscatcher"]   # the receiver
@@ -514,6 +531,7 @@ tracker = json.loads(station[
     "homeassistant/device_tracker/aiscatcher_aiscatcher/station_location/config"])
 assert tracker["source_type"] == "gps"
 assert tracker["device"]["identifiers"] == ["aiscatcher_aiscatcher"]
+assert_no_entity_id([tracker])
 
 # the discovery is written once, not on every poll
 before = len(s.client.published)

@@ -572,7 +572,6 @@ class Bridge:
             payload = {
                 "name": name,
                 "unique_id": "%s_%s" % (self.cfg.node, key),
-                "object_id": "%s_%s" % (self.cfg.device_id, key),
                 "state_topic": self.cfg.state_topic,
                 "value_template": tmpl,
                 "availability_topic": self.cfg.availability_topic,
@@ -611,7 +610,6 @@ class Bridge:
             payload = {
                 "name": name,
                 "unique_id": "%s_%s" % (self.cfg.node, key),
-                "object_id": "%s_%s" % (self.cfg.device_id, key),
                 "state_topic": self.cfg.fleet_topic,
                 "value_template": tmpl,
                 "availability_topic": self.cfg.availability_topic,
@@ -693,7 +691,6 @@ class Bridge:
             tracker = {
                 "name": "Antenna location",
                 "unique_id": "%s_station_location" % self.cfg.node,
-                "object_id": "%s_station_location" % self.cfg.device_id,
                 "json_attributes_topic": self.cfg.station_topic,
                 "availability_topic": self.cfg.availability_topic,
                 "payload_available": "online",
@@ -820,7 +817,6 @@ class Bridge:
         tracker = {
             "name": "Location",
             "unique_id": "%s_location" % self.cfg.vessel_node(mmsi),
-            "object_id": "%s_%d_location" % (self.cfg.device_id, mmsi),
             "json_attributes_topic": self.cfg.vessel_topic(mmsi, "/position"),
             "source_type": "gps",
             "device": device,
@@ -834,7 +830,6 @@ class Bridge:
             config = {
                 "name": ename,
                 "unique_id": "%s_%s" % (self.cfg.vessel_node(mmsi), key),
-                "object_id": "%s_%d_%s" % (self.cfg.device_id, mmsi, key),
                 "state_topic": status_topic,
                 "payload_on": "online",
                 "payload_off": "offline",
@@ -856,7 +851,6 @@ class Bridge:
             config = {
                 "name": ename,
                 "unique_id": "%s_%s" % (self.cfg.vessel_node(mmsi), key),
-                "object_id": "%s_%d_%s" % (self.cfg.device_id, mmsi, key),
                 "state_topic": state_topic,
                 "value_template": tmpl,
                 "device": device,

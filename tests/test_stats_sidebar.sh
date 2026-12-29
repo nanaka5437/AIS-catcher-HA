@@ -77,6 +77,11 @@ contains "dashboard goes through the decompression stage" "proxy_pass http://127
 contains "decompressor uses dashboard_url" 'set $ais_upstream "http://receiver.local:8118";' "${DECOMPRESS}"
 contains "dashboard is decompressed" "gunzip on;" "${DECOMPRESS}"
 contains "dashboard API paths are rewritten" "sub_filter \"'/api/\" \"'api/\";" "${UPSTREAM}"
+contains "also where they are template literals" 'sub_filter '"'"'`/api/'"'"' '"'"'`api/'"'"';' "${UPSTREAM}"
+# The dashboard names the receiver's own API by its path there. That is data, not
+# a request to the dashboard, and nginx uses the first rule that matches.
+contains "but the receiver's own API path is left alone" "'/api/v1 '/api/ " \
+    "$(sed -n "s/^sub_filter \"\('[^\"]*\)\" .*/\1/p" <<< "${UPSTREAM}" | grep api | tr '\n' ' ')"
 contains "dashboard assets are cache-busted" '?ingress=stats&hash=' "${UPSTREAM}"
 
 echo "# missing dashboard URL"

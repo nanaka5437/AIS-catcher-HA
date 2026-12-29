@@ -118,8 +118,15 @@ add_header Cache-Control "no-store" always;
 sub_filter_once off;
 sub_filter_types application/javascript text/javascript;
 sub_filter "?hash=" "?ingress=stats&hash=";
+# The dashboard also names the API of the receiver's servers, /api/v1, to show it
+# and to have it tried through /api/try/<port>/api/v1/... That is not a URL of
+# the dashboard and has to stay as it is. nginx takes the first rule that
+# matches, so these two come before the general ones.
+sub_filter "'/api/v1" "'/api/v1";
+sub_filter '\"/api/v1' '\"/api/v1';
 sub_filter "'/api/" "'api/";
 sub_filter '\"/api/' '\"api/';
+sub_filter '`/api/' '`api/';
 sub_filter "'/viewer/" "'viewer/";
 sub_filter '\"/viewer/' '\"viewer/';
 EOF

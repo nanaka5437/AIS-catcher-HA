@@ -1,11 +1,21 @@
 #!/usr/bin/with-contenv bashio
 set -e
 
+# An option that may be left out, as an empty string when it is.
+# `bashio::config key ''` looks like it does this and does not: bashio takes an
+# empty default for no default at all and prints "null", which then went out as
+# the user name and password to brokers and receivers that need neither.
+optional_config() {
+    if bashio::config.has_value "$1"; then
+        bashio::config "$1"
+    fi
+}
+
 AIS_URL="$(bashio::config 'url')"
 AIS_URL="${AIS_URL%/}"
 export AIS_URL
 SIDEBAR_VIEW="$(bashio::config 'sidebar_view' 'web_viewer')"
-DASHBOARD_URL="$(bashio::config 'dashboard_url' '')"
+DASHBOARD_URL="$(optional_config 'dashboard_url')"
 DASHBOARD_URL="${DASHBOARD_URL%/}"
 NGINX_CONF_DIR="${NGINX_CONF_DIR:-/etc/nginx}"
 export SCAN_INTERVAL="$(bashio::config 'scan_interval')"
@@ -30,16 +40,16 @@ if [ -z "${VESSELS}" ] || [ "${VESSELS}" = "null" ]; then
 fi
 export VESSELS
 export DISCOVERY_PREFIX="$(bashio::config 'discovery_prefix' 'homeassistant')"
-export HTTP_USERNAME="$(bashio::config 'http_username' '')"
-export HTTP_PASSWORD="$(bashio::config 'http_password' '')"
+export HTTP_USERNAME="$(optional_config 'http_username')"
+export HTTP_PASSWORD="$(optional_config 'http_password')"
 export VERIFY_SSL="$(bashio::config 'verify_ssl' 'true')"
 
 if bashio::config.has_value 'mqtt_host'; then
     bashio::log.info "Using the MQTT broker from the add-on options."
     export MQTT_HOST="$(bashio::config 'mqtt_host')"
     export MQTT_PORT="$(bashio::config 'mqtt_port' '1883')"
-    export MQTT_USER="$(bashio::config 'mqtt_user' '')"
-    export MQTT_PASS="$(bashio::config 'mqtt_password' '')"
+    export MQTT_USER="$(optional_config 'mqtt_user')"
+    export MQTT_PASS="$(optional_config 'mqtt_password')"
 else
     if ! bashio::services.available 'mqtt'; then
         bashio::log.fatal "No MQTT service found. Install the Mosquitto broker add-on,"

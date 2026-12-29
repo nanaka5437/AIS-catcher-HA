@@ -22,13 +22,13 @@ already runs on a Raspberry Pi in the attic, install Statistics only.
 Click the button below to open the "Add add-on repository" dialog on your own
 Home Assistant instance:
 
-[![Open your Home Assistant instance and show the add add-on repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnanamitm%2FAIS-catcher-HA)
+[![Open your Home Assistant instance and show the add add-on repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fnanaka5437%2FAIS-catcher-HA)
 
 If the button does not work, add the repository by hand:
 
 1. Open **Settings → Add-ons → Add-on store** in Home Assistant.
 2. Select the three dots in the top right and choose **Repositories**.
-3. Enter `https://github.com/nanamitm/AIS-catcher-HA` and select **Add**, then
+3. Enter `https://github.com/nanaka5437/AIS-catcher-HA` and select **Add**, then
    close the dialog.
 4. Reload the page and scroll down to the **AIS-catcher Home Assistant Add-ons**
    section, or search for "AIS-catcher".

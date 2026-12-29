@@ -195,6 +195,7 @@ ais_catcher_control/         remote AIS-catcher-control ingress panel
 └── CHANGELOG.md
 tests/test_bridge.py         offline test of normalisation and discovery
 tests/test_run_args.sh       offline test of the receiver's command line
+tests/test_control_rewrite.py  offline test of the control panel's URL rewriting
 tools/make_icons.py          regenerates the artwork for both add-ons
 tools/sync_edge.py           regenerates ais_catcher_edge/ (--check in CI)
 .github/workflows/           add-on linter, shellcheck, nginx, both tests

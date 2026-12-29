@@ -60,10 +60,9 @@ echo "# self-signed HTTPS target"
 run_case '{"url":"https://receiver.local:8110","verify_ssl":false}'
 excludes "verification can be disabled" "proxy_ssl_verify on;" "${UPSTREAM}"
 
+# Links and redirects are covered by test_control_rewrite.py.
 CONFIG="$(cat "${NGINX_CONF}")"
-contains "redirects become ingress-relative" 'proxy_redirect ~^/(.*)$ ./$1;' "${CONFIG}"
 contains "session cookie is scoped to ingress" 'proxy_cookie_path / $control_cookie_path;' "${CONFIG}"
-contains "API paths are rewritten" "sub_filter \"'/api/\" \"'api/\";" "${CONFIG}"
 contains "SSE is not buffered" "proxy_buffering off;" "${CONFIG}"
 contains "long actions get an extended timeout" "proxy_read_timeout 3600s;" "${CONFIG}"
 

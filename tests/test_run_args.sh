@@ -133,6 +133,13 @@ contains "ingress points at the managed dashboard" \
     "proxy_pass http://127.0.0.1:8098;" "$(cat "${WORK}/nginx/upstream.conf")"
 contains "root-relative dashboard APIs are made ingress-relative" \
     "sub_filter \"'/api/\" \"'api/\";" "$(cat "${WORK}/nginx/upstream.conf")"
+contains "also where they are template literals" \
+    'sub_filter '"'"'`/api/'"'"' '"'"'`api/'"'"';' "$(cat "${WORK}/nginx/upstream.conf")"
+# The dashboard names the receiver's own API by its path there. That is data, not
+# a request to the dashboard, and nginx uses the first rule that matches.
+contains "but the receiver's own API path is left alone" "'/api/v1 '/api/ " \
+    "$(sed -n "s/^sub_filter \"\('[^\"]*\)\" .*/\1/p" "${WORK}/nginx/upstream.conf" \
+        | grep api | tr '\n' ' ')"
 contains "long-lived dashboard assets are cache-busted" \
     'sub_filter "?hash=" "?ingress=1&hash=";' "$(cat "${WORK}/nginx/upstream.conf")"
 contains "rewritten assets are not cached again" \

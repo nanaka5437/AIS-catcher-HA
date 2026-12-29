@@ -258,6 +258,21 @@ for c in in_range:
     assert (c["payload_on"], c["payload_off"]) == ("online", "offline")
     assert c["availability_topic"] == "aiscatcher/aiscatcher/status", c["availability_topic"]
 
+# Everything else needs the vessel to be in range *and* the bridge to be able to
+# say so.  The vessel topic is only written after a successful poll, so on its
+# own it stayed "online" when the receiver or the add-on went away.
+for topic, c in vessel_configs:
+    if topic.endswith("/in_range/config"):
+        continue
+    assert "availability_topic" not in c, topic     # HA accepts one or the other
+    assert c["availability_mode"] == "all", topic
+    mmsi = c["device"]["identifiers"][0].rsplit("_", 1)[-1]
+    assert [a["topic"] for a in c["availability"]] == [
+        "aiscatcher/aiscatcher/status",
+        "aiscatcher/aiscatcher/vessel/%s/status" % mmsi], (topic, c["availability"])
+    for a in c["availability"]:
+        assert (a["payload_available"], a["payload_not_available"]) == ("online", "offline")
+
 # one tracker per vessel, all linked to the receiver device
 trackers = [c for t, c in vessel_configs if "/device_tracker/" in t]
 assert len(trackers) == 4

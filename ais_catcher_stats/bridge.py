@@ -791,10 +791,29 @@ class Bridge:
             device["serial_number"] = "IMO %s" % facts["imo"]
         return device
 
+    def vessel_availability(self, mmsi):
+        """Available while the bridge is up *and* the vessel is in range.
+
+        The vessel topic alone is not enough: it is only written after a
+        successful poll, so it stays "online" -- with the last known position --
+        for as long as the receiver is unreachable, and for good when the add-on
+        dies, because the MQTT last will covers the bridge's topic only.
+        """
+        return {
+            "availability": [
+                {"topic": topic,
+                 "payload_available": "online",
+                 "payload_not_available": "offline"}
+                for topic in (self.cfg.availability_topic,
+                              self.cfg.vessel_topic(mmsi, "/status"))],
+            "availability_mode": "all",
+        }
+
     def publish_vessel_discovery(self, mmsi, device):
         name = device["name"]
         state_topic = self.cfg.vessel_topic(mmsi)
-        availability = self.cfg.vessel_topic(mmsi, "/status")
+        status_topic = self.cfg.vessel_topic(mmsi, "/status")
+        availability = self.vessel_availability(mmsi)
 
         # The tracker takes its position from a dedicated attributes topic, so
         # Home Assistant can place it on the map without a state template.
@@ -803,11 +822,9 @@ class Bridge:
             "unique_id": "%s_location" % self.cfg.vessel_node(mmsi),
             "object_id": "%s_%d_location" % (self.cfg.device_id, mmsi),
             "json_attributes_topic": self.cfg.vessel_topic(mmsi, "/position"),
-            "availability_topic": availability,
-            "payload_available": "online",
-            "payload_not_available": "offline",
             "source_type": "gps",
             "device": device,
+            **availability,
         }
         self.publish(
             self.cfg.vessel_discovery_topic("device_tracker", mmsi, "location"),
@@ -818,7 +835,7 @@ class Bridge:
                 "name": ename,
                 "unique_id": "%s_%s" % (self.cfg.vessel_node(mmsi), key),
                 "object_id": "%s_%d_%s" % (self.cfg.device_id, mmsi, key),
-                "state_topic": availability,
+                "state_topic": status_topic,
                 "payload_on": "online",
                 "payload_off": "offline",
                 # The bridge's availability, not the vessel's: a ship out of
@@ -842,10 +859,8 @@ class Bridge:
                 "object_id": "%s_%d_%s" % (self.cfg.device_id, mmsi, key),
                 "state_topic": state_topic,
                 "value_template": tmpl,
-                "availability_topic": availability,
-                "payload_available": "online",
-                "payload_not_available": "offline",
                 "device": device,
+                **availability,
             }
             for field, value in (("unit_of_measurement", unit),
                                  ("device_class", dclass),

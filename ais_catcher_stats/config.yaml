@@ -1,5 +1,5 @@
 name: AIS-catcher Statistics
-version: "0.5.1"
+version: "0.5.2"
 slug: ais_catcher_stats
 description: AIS-catcher statistics and vessel trackers in Home Assistant, via MQTT discovery
 url: https://github.com/nanaka5437/AIS-catcher-HA/tree/main/ais_catcher_stats

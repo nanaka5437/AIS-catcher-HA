@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+- Fix the managed dashboard's API tester in the sidebar. Its requests went to
+  Home Assistant instead of the receiver, and the button that opens another
+  server's API pointed at a broken address.
+
 ## 0.1.5
 
 - Make the managed dashboard the default sidebar view. The standalone web

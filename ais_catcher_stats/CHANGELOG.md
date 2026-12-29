@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.2
+
+- Stop sending the word `null` for options that are not set. An MQTT broker or
+  a receiver without a login was given it as user name and password, and an
+  empty `dashboard_url` did not fall back to the web viewer.
+- Make tracked vessels unavailable when the receiver cannot be reached or the
+  add-on crashes. They used to stay available at their last known position.
+- Remove the sensors from Home Assistant when `message_type_sensors` or
+  `fleet_sensors` is switched off. With `fleet_sensors` off and no vessel
+  tracked, `Antenna location` is removed as well.
+- Fix the managed dashboard's API tester in the sidebar.
+- Correct the documentation: entity ids are made from `device_name`, not
+  `device_id`. The add-on no longer sends `object_id`, which Home Assistant
+  ignores since 2026.4. Existing entities keep their ids; on 2026.3 or older,
+  entities added from now on are named after the device too.
+
 ## 0.5.1
 
 - Always show `dashboard_url` in Home Assistant's configuration form by giving

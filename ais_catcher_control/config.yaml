@@ -1,5 +1,5 @@
 name: AIS-catcher Control Panel
-version: "0.1.0"
+version: "0.1.1"
 slug: ais_catcher_control
 description: Remote AIS-catcher-control panel through Home Assistant ingress
 url: https://github.com/nanaka5437/AIS-catcher-HA/tree/main/ais_catcher_control

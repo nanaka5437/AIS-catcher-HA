@@ -212,6 +212,9 @@ Notes:
   that have no entity of their own, e.g. `value_json.msg_types['21']`.
 - `ships.json` is only requested when something needs it — a tracked vessel or
   `fleet_sensors`. With both off, the add-on polls `stat.json` alone.
+- Switching off `message_type_sensors` or `fleet_sensors` removes those sensors
+  from Home Assistant on the next start. With `fleet_sensors` off and no vessel
+  tracked, `Antenna location` goes too: its position comes from `ships.json`.
 - Removing a vessel from `vessels` also removes its device from Home Assistant
   on the next start. The add-on keeps the list it has published for in
   `/data/known_vessels.json`, because a vessel's discovery stays retained in

@@ -459,6 +459,47 @@ quiet.retire_vessels()
 os.environ["VESSELS"] = configured_vessels
 print("LEGACY SWEEP OK")
 
+# --- sensor groups that were switched off ---------------------------------
+# Their discovery is retained as well, so leaving them out is not enough: the
+# message groups kept updating and the fleet sensors stayed as unavailable.
+
+
+def topics_cleared(**options):
+    saved = {name: os.environ.get(name) for name in options}
+    os.environ.update(options)
+    off = bridge.Bridge(bridge.Config())
+    off.retire_disabled_sensors()
+    for name, value in saved.items():
+        if value is None:
+            del os.environ[name]
+        else:
+            os.environ[name] = value
+    assert all(payload == "" for _, payload in off.client.published)
+    return {topic for topic, _ in off.client.published}
+
+
+def sensor_topics(rows):
+    return {cfg.discovery_prefix + "/sensor/aiscatcher_aiscatcher/%s/config" % key
+            for key, *_ in rows}
+
+
+ON = {"MESSAGE_TYPE_SENSORS": "true", "FLEET_SENSORS": "true"}
+station_topics = {
+    "homeassistant/device_tracker/aiscatcher_aiscatcher/station_location/config",
+    "aiscatcher/aiscatcher/position"}
+fleet_topics = sensor_topics(bridge.FLEET_SENSORS) | {"aiscatcher/aiscatcher/fleet"}
+
+assert topics_cleared(**ON) == set(), "cleared something that is still wanted"
+assert topics_cleared(**{**ON, "MESSAGE_TYPE_SENSORS": "false"}) == \
+    sensor_topics(bridge.MESSAGE_GROUPS)
+# the receiver's position comes from ships.json, which a tracked vessel still
+# needs ...
+assert topics_cleared(**{**ON, "FLEET_SENSORS": "false"}) == fleet_topics
+# ... and nothing does once there is none
+assert topics_cleared(**{**ON, "FLEET_SENSORS": "false", "VESSELS": "[]"}) == \
+    fleet_topics | station_topics
+print("DISABLED SENSORS OK")
+
 # --- everything in range --------------------------------------------------
 
 os.environ["NEARBY_RADIUS"] = "2"

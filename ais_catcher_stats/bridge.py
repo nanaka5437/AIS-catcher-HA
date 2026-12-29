@@ -1002,6 +1002,30 @@ class Bridge:
                      "left for %d vessel(s)", len(known | configured))
         self.save_known_vessels(configured)
 
+    def retire_disabled_sensors(self):
+        """Take sensor groups that were switched off out of Home Assistant.
+
+        The same goes for them as for a dropped vessel: their discovery is
+        retained, so not publishing it any more changes nothing.  The message
+        groups even kept updating, since the state topic carries their values
+        either way.  Clearing a topic that was never used costs nothing, so
+        there is no need to remember what was announced.
+        """
+        topics = []
+        if not self.cfg.message_groups:
+            topics += [self.discovery_topic("sensor", key)
+                       for key, *_ in MESSAGE_GROUPS]
+        if not self.cfg.fleet_sensors:
+            topics += [self.discovery_topic("sensor", key)
+                       for key, *_ in FLEET_SENSORS]
+            topics.append(self.cfg.fleet_topic)
+        if not self.cfg.needs_ships:
+            # The receiver's own position is read from ships.json as well.
+            topics += [self.discovery_topic("device_tracker", "station_location"),
+                       self.cfg.station_topic]
+        for topic in topics:
+            self.publish(topic, "", qos=1, retain=True)
+
     # --- main loop ------------------------------------------------------
 
     def connect(self):
@@ -1021,6 +1045,7 @@ class Bridge:
         if not self.connect():
             return 1
         self.retire_vessels()
+        self.retire_disabled_sensors()
         failures = 0
         while not self.stop_event.is_set():
             self.apply_reconnect()

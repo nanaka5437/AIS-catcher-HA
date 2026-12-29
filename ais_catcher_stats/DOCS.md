@@ -199,9 +199,10 @@ Notes:
   on it gives you a throughput sensor; no template parsing needed. Older
   AIS-catcher builds report this as `"117.7 MB"` — the add-on converts either
   form to bytes.
-- If AIS-catcher becomes unreachable, all entities go `unavailable` (the add-on
-  publishes `offline` on the availability topic and every entity carries
-  `expire_after`), rather than keeping stale values.
+- If AIS-catcher becomes unreachable, all entities go `unavailable`, tracked
+  vessels included, rather than keeping stale values: the add-on publishes
+  `offline` on the availability topic they all follow, and the receiver's own
+  sensors carry `expire_after` on top of that.
 - MQTT topics: state on `aiscatcher/<device_id>/state`, availability on
   `aiscatcher/<device_id>/status`, the nearby summary on
   `aiscatcher/<device_id>/fleet`, the antenna position on

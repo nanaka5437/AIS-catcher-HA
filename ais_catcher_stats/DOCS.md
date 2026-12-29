@@ -65,8 +65,8 @@ statistics; only the panel is affected.
 | `sidebar_view` | `web_viewer` | Show the web viewer from `url`, or the managed `dashboard` from `dashboard_url`. |
 | `dashboard_url` | `http://192.168.1.10:8118` | Managed dashboard URL. It is always shown in the configuration form and does not change the statistics source. |
 | `scan_interval` | `30` | Seconds between polls (5–3600). |
-| `device_name` | `AIS-catcher` | Name of the device in Home Assistant. |
-| `device_id` | `aiscatcher` | Identifier used in entity ids and MQTT topics. Give each receiver its own value if you run several instances of this add-on. |
+| `device_name` | `AIS-catcher` | Name of the device in Home Assistant. New entity ids are made from it, see [Entities](#entities). |
+| `device_id` | `aiscatcher` | Identifier used in MQTT topics and to tell receivers apart. It does not appear in entity ids. Give each receiver its own value if you run several instances of this add-on. |
 | `message_type_sensors` | `true` | Adds the nine per message-group sensors. |
 | `vessels` | empty | Vessels to track as their own device, see below. |
 | `vessel_timeout` | `30` | Minutes without a message after which a tracked vessel goes unavailable. |
@@ -86,7 +86,13 @@ Optional (hidden unless you add them):
 
 ## Entities
 
-Grouped under one device, named `<device_name> <entity>`:
+Grouped under one device, named `<device_name> <entity>`. Home Assistant makes
+the entity id from the same two names when it first sees the entity, for example
+`sensor.ais_catcher_message_rate`; recent versions put the area in front if the
+device already has one. After that the id stays as it is, also when you change
+`device_name`; rename it in Home Assistant if you want another one. With several
+receivers, give each its own `device_name` too, or the ids of the second one end
+in `_2`.
 
 **Reception** — message rate (msg/s), messages per minute, vessel count, vessel
 count maximum, vessels last hour, vessels last day, max distance last hour, max
@@ -180,6 +186,9 @@ Notes:
 - The name shown is the configured name, otherwise the last name broadcast by
   the ship, otherwise `MMSI <number>`. Once a name has been heard it is kept
   even while the ship is out of range.
+- Entity ids are made from that name when the vessel first appears, and stay as
+  they are after that. A ship whose name is not known by then gets ids such as
+  `sensor.mmsi_431000123_speed`; set `name` from the start to avoid that.
 - A vessel that is configured but never heard still appears, as an unavailable
   device — which is also how a mistyped MMSI shows up.
 
